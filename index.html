@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maze Escape - Fun HTML Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ff9a00, #ff0058);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .info-box {
+            text-align: center;
+            flex: 1;
+            margin: 0 10px;
+        }
+        
+        .info-box h3 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+            color: #a0a0ff;
+        }
+        
+        .info-box p {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffcc00;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .maze-container {
+            position: relative;
+            background-color: #0f3460;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+        }
+        
+        .maze {
+            display: grid;
+            grid-gap: 0;
+            border: 2px solid #394867;
+        }
+        
+        .cell {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        @media (max-width: 600px) {
+            .cell {
+                width: 24px;
+                height: 24px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .cell {
+                width: 20px;
+                height: 20px;
+            }
+        }
+        
+        .wall {
+            background-color: #14274e;
+        }
+        
+        .path {
+            background-color: #1e3163;
+        }
+        
+        .player {
+            background-color: #ff0058;
+            border-radius: 50%;
+            width: 70%;
+            height: 70%;
+            box-shadow: 0 0 8px #ff0058;
+        }
+        
+        .exit {
+            background-color: #00ff88;
+            border-radius: 4px;
+            width: 80%;
+            height: 80%;
+            box-shadow: 0 0 10px #00ff88;
+            animation: pulse 1.5s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            from { opacity: 0.7; }
+            to { opacity: 1; }
+        }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+            width: 100%;
+        }
+        
+        .direction-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 60px);
+            grid-template-rows: repeat(3, 60px);
+            gap: 8px;
+            margin: 15px 0;
+        }
+        
+        .control-btn {
+            background-color: #394867;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        .control-btn:hover {
+            background-color: #4a5f8a;
+            transform: translateY(-2px);
+        }
+        
+        .control-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2);
+        }
+        
+        .up-btn { grid-column: 2; grid-row: 1; }
+        .left-btn { grid-column: 1; grid-row: 2; }
+        .right-btn { grid-column: 3; grid-row: 2; }
+        .down-btn { grid-column: 2; grid-row: 3; }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .action-btn {
+            padding: 12px 24px;
+            background: linear-gradient(90deg, #ff9a00, #ff0058);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        .action-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .instructions {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            line-height: 1.6;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .instructions h3 {
+            color: #a0a0ff;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.85);
+            padding: 25px 40px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 10;
+            box-shadow: 0 0 30px rgba(255, 0, 88, 0.5);
+            display: none;
+        }
+        
+        .message h2 {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            color: #ffcc00;
+        }
+        
+        .message p {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .message button {
+            padding: 12px 30px;
+            background: linear-gradient(90deg, #00ff88, #00b3ff);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .key-instruction {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-top: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Maze Escape</h1>
+            <p>Navigate through the maze and reach the exit!</p>
+        </header>
+        
+        <div class="game-info">
+            <div class="info-box">
+                <h3>Level</h3>
+                <p id="level">1</p>
+            </div>
+            <div class="info-box">
+                <h3>Moves</h3>
+                <p id="moves">0</p>
+            </div>
+            <div class="info-box">
+                <h3>Best Score</h3>
+                <p id="best-score">0</p>
+            </div>
+        </div>
+        
+        <div class="game-container">
+            <div class="maze-container">
+                <div id="maze" class="maze"></div>
+            </div>
+            
+            <div class="controls">
+                <div class="direction-controls">
+                    <button class="control-btn up-btn" id="up">↑</button>
+                    <button class="control-btn left-btn" id="left">←</button>
+                    <button class="control-btn right-btn" id="right">→</button>
+                    <button class="control-btn down-btn" id="down">↓</button>
+                </div>
+                
+                <p class="key-instruction">You can also use arrow keys on your keyboard</p>
+                
+                <div class="action-buttons">
+                    <button class="action-btn" id="reset">Reset Level</button>
+                    <button class="action-btn" id="hint">Hint (3 left)</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>How to Play</h3>
+            <ul>
+                <li>Use arrow buttons or keyboard arrow keys to move the red player</li>
+                <li>Navigate through the maze to reach the green exit</li>
+                <li>Try to complete each level with as few moves as possible</li>
+                <li>Each level gets progressively more difficult</li>
+                <li>Use hints sparingly - you only get 3 for the entire game</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div id="levelComplete" class="message">
+        <h2>Level Complete!</h2>
+        <p>You finished the level in <span id="completeMoves">0</span> moves.</p>
+        <button id="nextLevel">Next Level</button>
+    </div>
+    
+    <div id="gameComplete" class="message">
+        <h2>Congratulations!</h2>
+        <p>You've completed all levels with a total of <span id="totalMoves">0</span> moves.</p>
+        <button id="playAgain">Play Again</button>
+    </div>
+
+    <script>
+        // Game variables
+        let currentLevel = 1;
+        let moves = 0;
+        let bestScore = localStorage.getItem('mazeBestScore') || 0;
+        let playerPos = {x: 1, y: 1};
+        let exitPos = {x: 1, y: 1};
+        let maze = [];
+        let mazeSize = 15;
+        let hintsRemaining = 3;
+        let totalMoves = 0;
+        
+        // DOM elements
+        const mazeElement = document.getElementById('maze');
+        const levelElement = document.getElementById('level');
+        const movesElement = document.getElementById('moves');
+        const bestScoreElement = document.getElementById('best-score');
+        const hintButton = document.getElementById('hint');
+        const levelCompleteMessage = document.getElementById('levelComplete');
+        const gameCompleteMessage = document.getElementById('gameComplete');
+        const completeMovesElement = document.getElementById('completeMoves');
+        const totalMovesElement = document.getElementById('totalMoves');
+        
+        // Initialize the game
+        function initGame() {
+            updateUI();
+            generateMaze();
+            renderMaze();
+            setupControls();
+        }
+        
+        // Update UI elements
+        function updateUI() {
+            levelElement.textContent = currentLevel;
+            movesElement.textContent = moves;
+            bestScoreElement.textContent = bestScore;
+            hintButton.textContent = `Hint (${hintsRemaining} left)`;
+        }
+        
+        // Generate a random maze
+        function generateMaze() {
+            // Initialize maze with all walls
+            maze = [];
+            for (let y = 0; y < mazeSize; y++) {
+                maze[y] = [];
+                for (let x = 0; x < mazeSize; x++) {
+                    maze[y][x] = 1; // 1 = wall, 0 = path
+                }
+            }
+            
+            // Generate paths using recursive backtracking algorithm
+            generatePaths(1, 1);
+            
+            // Ensure start and exit positions are paths
+            maze[1][1] = 0; // Start position
+            maze[mazeSize-2][mazeSize-2] = 0; // Exit position
+            
+            // Randomly remove some additional walls to create multiple paths
+            for (let i = 0; i < mazeSize * 2; i++) {
+                const x = Math.floor(Math.random() * (mazeSize-2)) + 1;
+                const y = Math.floor(Math.random() * (mazeSize-2)) + 1;
+                maze[y][x] = 0;
+            }
+            
+            // Set player and exit positions
+            playerPos = {x: 1, y: 1};
+            exitPos = {x: mazeSize-2, y: mazeSize-2};
+        }
+        
+        // Recursive backtracking maze generation
+        function generatePaths(x, y) {
+            // Mark current cell as path
+            maze[y][x] = 0;
+            
+            // Directions in random order
+            const directions = [
+                [0, -2], // Up
+                [2, 0],  // Right
+                [0, 2],  // Down
+                [-2, 0]  // Left
+            ].sort(() => Math.random() - 0.5);
+            
+            // Explore each direction
+            for (const [dx, dy] of directions) {
+                const newX = x + dx;
+                const newY = y + dy;
+                
+                // Check if new position is within bounds and is a wall
+                if (newX > 0 && newX < mazeSize-1 && newY > 0 && newY < mazeSize-1 && maze[newY][newX] === 1) {
+                    // Remove wall between current cell and new cell
+                    maze[y + dy/2][x + dx/2] = 0;
+                    
+                    // Recursively generate from new cell
+                    generatePaths(newX, newY);
+                }
+            }
+        }
+        
+        // Render the maze in the DOM
+        function renderMaze() {
+            // Clear the maze
+            mazeElement.innerHTML = '';
+            
+            // Set grid template
+            mazeElement.style.gridTemplateColumns = `repeat(${mazeSize}, 1fr)`;
+            
+            // Create cells
+            for (let y = 0; y < mazeSize; y++) {
+                for (let x = 0; x < mazeSize; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    
+                    // Add appropriate class based on cell type
+                    if (maze[y][x] === 1) {
+                        cell.classList.add('wall');
+                    } else {
+                        cell.classList.add('path');
+                        
+                        // Add player if at this position
+                        if (x === playerPos.x && y === playerPos.y) {
+                            const player = document.createElement('div');
+                            player.className = 'player';
+                            cell.appendChild(player);
+                        }
+                        
+                        // Add exit if at this position
+                        if (x === exitPos.x && y === exitPos.y) {
+                            const exit = document.createElement('div');
+                            exit.className = 'exit';
+                            cell.appendChild(exit);
+                        }
+                    }
+                    
+                    mazeElement.appendChild(cell);
+                }
+            }
+        }
+        
+        // Move the player
+        function movePlayer(dx, dy) {
+            const newX = playerPos.x + dx;
+            const newY = playerPos.y + dy;
+            
+            // Check if move is valid (within bounds and not a wall)
+            if (newX >= 0 && newX < mazeSize && newY >= 0 && newY < mazeSize && maze[newY][newX] === 0) {
+                playerPos.x = newX;
+                playerPos.y = newY;
+                moves++;
+                
+                // Update UI
+                movesElement.textContent = moves;
+                
+                // Re-render the maze
+                renderMaze();
+                
+                // Check if player reached exit
+                if (playerPos.x === exitPos.x && playerPos.y === exitPos.y) {
+                    levelComplete();
+                }
+                
+                return true;
+            }
+            return false;
+        }
+        
+        // Level complete
+        function levelComplete() {
+            totalMoves += moves;
+            completeMovesElement.textContent = moves;
+            
+            if (currentLevel < 5) {
+                // Show level complete message
+                setTimeout(() => {
+                    levelCompleteMessage.style.display = 'block';
+                }, 500);
+            } else {
+                // Game complete - all levels finished
+                totalMovesElement.textContent = totalMoves;
+                
+                // Update best score if this is better
+                if (bestScore === 0 || totalMoves < bestScore) {
+                    bestScore = totalMoves;
+                    localStorage.setItem('mazeBestScore', bestScore);
+                    bestScoreElement.textContent = bestScore;
+                }
+                
+                setTimeout(() => {
+                    gameCompleteMessage.style.display = 'block';
+                }, 500);
+            }
+        }
+        
+        // Reset current level
+        function resetLevel() {
+            moves = 0;
+            playerPos = {x: 1, y: 1};
+            renderMaze();
+            updateUI();
+        }
+        
+        // Show a hint (flash a path to the exit)
+        function showHint() {
+            if (hintsRemaining <= 0) return;
+            
+            hintsRemaining--;
+            updateUI();
+            
+            // Simple hint: flash a few cells in the general direction of the exit
+            const pathCells = [];
+            let hintX = playerPos.x;
+            let hintY = playerPos.y;
+            
+            // Find a few cells in the direction of the exit
+            for (let i = 0; i < 5; i++) {
+                if (hintX < exitPos.x && maze[hintY][hintX+1] === 0) {
+                    hintX++;
+                } else if (hintX > exitPos.x && maze[hintY][hintX-1] === 0) {
+                    hintX--;
+                } else if (hintY < exitPos.y && maze[hintY+1][hintX] === 0) {
+                    hintY++;
+                } else if (hintY > exitPos.y && maze[hintY-1][hintX] === 0) {
+                    hintY--;
+                }
+                
+                pathCells.push({x: hintX, y: hintY});
+                
+                // Stop if we reached the exit
+                if (hintX === exitPos.x && hintY === exitPos.y) break;
+            }
+            
+            // Flash the hint cells
+            for (let i = 0; i < pathCells.length; i++) {
+                setTimeout(() => {
+                    const cellIndex = pathCells[i].y * mazeSize + pathCells[i].x;
+                    const cells = document.querySelectorAll('.cell');
+                    if (cells[cellIndex]) {
+                        cells[cellIndex].style.backgroundColor = '#ffcc00';
+                        cells[cellIndex].style.boxShadow = '0 0 10px #ffcc00';
+                        
+                        // Reset after a short time
+                        setTimeout(() => {
+                            cells[cellIndex].style.backgroundColor = '';
+                            cells[cellIndex].style.boxShadow = '';
+                        }, 800);
+                    }
+                }, i * 200);
+            }
+        }
+        
+        // Setup controls
+        function setupControls() {
+            // Button controls
+            document.getElementById('up').addEventListener('click', () => movePlayer(0, -1));
+            document.getElementById('down').addEventListener('click', () => movePlayer(0, 1));
+            document.getElementById('left').addEventListener('click', () => movePlayer(-1, 0));
+            document.getElementById('right').addEventListener('click', () => movePlayer(1, 0));
+            
+            // Keyboard controls
+            document.addEventListener('keydown', (e) => {
+                switch(e.key) {
+                    case 'ArrowUp': e.preventDefault(); movePlayer(0, -1); break;
+                    case 'ArrowDown': e.preventDefault(); movePlayer(0, 1); break;
+                    case 'ArrowLeft': e.preventDefault(); movePlayer(-1, 0); break;
+                    case 'ArrowRight': e.preventDefault(); movePlayer(1, 0); break;
+                }
+            });
+            
+            // Action buttons
+            document.getElementById('reset').addEventListener('click', resetLevel);
+            document.getElementById('hint').addEventListener('click', showHint);
+            document.getElementById('nextLevel').addEventListener('click', nextLevel);
+            document.getElementById('playAgain').addEventListener('click', restartGame);
+        }
+        
+        // Go to next level
+        function nextLevel() {
+            currentLevel++;
+            moves = 0;
+            
+            // Increase maze size for higher levels (up to a point)
+            if (currentLevel <= 5) {
+                mazeSize = 13 + currentLevel * 2;
+            }
+            
+            levelCompleteMessage.style.display = 'none';
+            updateUI();
+            generateMaze();
+            renderMaze();
+        }
+        
+        // Restart the game
+        function restartGame() {
+            currentLevel = 1;
+            moves = 0;
+            totalMoves = 0;
+            hintsRemaining = 3;
+            mazeSize = 15;
+            
+            gameCompleteMessage.style.display = 'none';
+            updateUI();
+            generateMaze();
+            renderMaze();
+        }
+        
+        // Start the game
+        initGame();
+    </script>
+</body>
+  </html>
